@@ -21,31 +21,38 @@
 // });
 
 
-
 const express = require("express");
 const mongoose = require("mongoose");
 require("dotenv").config();
 
 const app = express();
-app.use(express.json()); 
+
+// middleware
+app.use(express.json());
 
 // routes
 const authRoutes = require("./routes/authRoutes");
-app.use("/api/auth", authRoutes);
-const userRoutes= require("./routes/userRoutes");
-app.use("/user",userRoutes);
+const userRoutes = require("./routes/userRoutes");
+const productRoutes = require("./routes/productRoutes");
 
+app.use("/api/auth", authRoutes);
+app.use("/api/users", userRoutes);     // better naming
+app.use("/api/products", productRoutes);
+
+// error middleware (LAST me hona chahiye)
 app.use(require("./middleware/errorMiddleware"));
 
 // DB connect
 mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log("DB Connected ✅"))
-  .catch(err => console.log(err));
+  .catch(err => {
+    console.error("DB Error ❌", err.message);
+    process.exit(1);
+  });
 
-const productRoutes = require("./routes/productRoutes");
-app.use("/api/products", productRoutes);
+// server
+const PORT = process.env.PORT || 3000;
 
-
-app.listen(3000, () => {
-  console.log("Server running on 3000 🚀");
+app.listen(PORT, () => {
+  console.log(`Server running on ${PORT} 🚀`);
 });
