@@ -9,6 +9,8 @@ exports.create = async (req, res) => {
   }
 };
 
+
+
 exports.getAll = async (req, res) => {
   const products = await productService.getAllProducts();
   res.json(products);
